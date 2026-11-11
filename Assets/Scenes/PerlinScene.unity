@@ -1118,7 +1118,6 @@ MonoBehaviour:
   - {fileID: 7874699089756622026, guid: 9176a46a4b2c70e49bbf97c458e85e9d, type: 3}
   - {fileID: 7874699089756622026, guid: 9176a46a4b2c70e49bbf97c458e85e9d, type: 3}
   - {fileID: 7874699089756622026, guid: 9176a46a4b2c70e49bbf97c458e85e9d, type: 3}
-  unitOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &1706619100
 Transform:
   m_ObjectHideFlags: 0
