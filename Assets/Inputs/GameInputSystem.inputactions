@@ -287,7 +287,7 @@
                     "name": "Cancel",
                     "type": "Button",
                     "id": "e2c9f855-d3e5-44e6-8848-02f3064e9435",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false,
@@ -631,17 +631,6 @@
                 },
                 {
                     "name": "",
-                    "id": "7ccf9602-0c05-4093-a840-94ae249bb09d",
-                    "path": "*/{Submit}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse;Gamepad;Touch;Joystick;XR",
-                    "action": "Submit",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "c1b3c1b4-4db0-4b5b-90b5-0e9a41297a07",
                     "path": "*/{Cancel}",
                     "interactions": "",
@@ -780,6 +769,28 @@
                     "processors": "",
                     "groups": "XR",
                     "action": "TrackedDeviceOrientation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b12ede51-4718-42d2-89d3-50d94907e61c",
+                    "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Submit",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "8bf2f1a9-e415-4a31-a5ff-576a8be7a901",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Submit",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
