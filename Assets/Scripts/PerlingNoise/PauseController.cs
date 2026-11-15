@@ -45,6 +45,8 @@ public class PauseController : MonoBehaviour
         {
             _isPaused = false;
             pauseMenu.SetActive(false);
+            _playerInput.SwitchCurrentActionMap("Player");
+            
         }
         else
         {
@@ -58,6 +60,11 @@ public class PauseController : MonoBehaviour
     public void LoadScene()
     {
         SceneManager.LoadScene("PerlinScene");
+    }
+    
+    public void ReturnToMenu()
+    {
+        SceneManager.LoadScene("MainMenu");
     }
     
 }
