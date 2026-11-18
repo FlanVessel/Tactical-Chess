@@ -1,6 +1,5 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System.Numerics;
 
 public class PerBoardOccupancy : MonoBehaviour
 {
@@ -9,7 +8,7 @@ public class PerBoardOccupancy : MonoBehaviour
     public PerUnit UnitAt(Vector3Int cell)
     {
         PerUnit perUnit;
-        bool perUnitExists = _unitCells.TryGetValue(cell, out perUnit);
+        _unitCells.TryGetValue(cell, out perUnit);
         return perUnit;
     }
 
