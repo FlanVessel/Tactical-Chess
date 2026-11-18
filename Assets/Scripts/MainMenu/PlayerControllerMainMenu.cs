@@ -6,8 +6,12 @@ using UnityEngine.SceneManagement;
 public class PlayerControllerMainMenu : MonoBehaviour
 {
     [Header("Menu Principal")] 
+    [SerializeField] private GameObject menuPanel;
     [SerializeField] private Button playButton;
+    
+    [Header("Config")]
     [SerializeField] private GameObject configPanel;
+    [SerializeField] private Button configButton;
 
     private void Awake()
     {
@@ -27,11 +31,22 @@ public class PlayerControllerMainMenu : MonoBehaviour
 
     public void ConfiguredMenu()
     {
+        menuPanel.SetActive(false);
         configPanel.SetActive(true);
+        
+        EventSystem.current.SetSelectedGameObject(configButton.gameObject);
     }
     
     public void ExitGame()
     {
         Application.Quit();
+    }
+
+    public void ExitConfigPanel()
+    {
+        configPanel.SetActive(false);
+        menuPanel.SetActive(true);
+        
+        EventSystem.current.SetSelectedGameObject(playButton.gameObject);
     }
 }
