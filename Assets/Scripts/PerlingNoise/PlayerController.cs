@@ -58,6 +58,9 @@ public class PlayerController : MonoBehaviour
         
         ShowSelection();
     }
+    
+    //Todo lo de aqui es para mover el tile select 
+    //Movimiento del Tile en vectores3int con valores del control o teclado de vectores2
 
     private void SelectedMove(InputAction.CallbackContext ctx)
     {
@@ -102,6 +105,8 @@ public class PlayerController : MonoBehaviour
             ShowSelection();
         }
     }
+    
+    //Mostrar el tile (directamente lo actualizamos cuando lo movemos, limpiando su anterior movimiento
     
     private void ShowSelection()
     {
