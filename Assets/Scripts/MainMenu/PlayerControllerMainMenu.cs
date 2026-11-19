@@ -31,7 +31,7 @@ public class PlayerControllerMainMenu : MonoBehaviour
 
     public void ConfiguredMenu()
     {
-        menuPanel.SetActive(false);
+        //menuPanel.SetActive(false);
         configPanel.SetActive(true);
         
         EventSystem.current.SetSelectedGameObject(configButton.gameObject);
@@ -45,7 +45,7 @@ public class PlayerControllerMainMenu : MonoBehaviour
     public void ExitConfigPanel()
     {
         configPanel.SetActive(false);
-        menuPanel.SetActive(true);
+        //menuPanel.SetActive(true);
         
         EventSystem.current.SetSelectedGameObject(playButton.gameObject);
     }

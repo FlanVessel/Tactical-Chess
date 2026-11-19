@@ -9,6 +9,8 @@ public class PauseController : MonoBehaviour
     [Header("Menu de Pausa")]
     [SerializeField] private GameObject pauseMenu;
     [SerializeField] private Button continueButton;
+    [SerializeField] private Button configButton;
+    [SerializeField] private Button returnButton;
 
     private PlayerInput _playerInput;
 
@@ -25,6 +27,10 @@ public class PauseController : MonoBehaviour
         _pauseAction = _playerInput.actions.FindAction("Pause");
         
         pauseMenu.SetActive(false);
+
+        continueButton.onClick.AddListener(LoadScene);
+        configButton.onClick.AddListener(ConfigPanel);
+        returnButton.onClick.AddListener(ReturnToMenu);
     }
 
     private void OnEnable()
@@ -57,12 +63,17 @@ public class PauseController : MonoBehaviour
         }
     }
     
-    public void LoadScene()
+    private void LoadScene()
     {
         SceneManager.LoadScene("PerlinScene");
     }
+
+    private void ConfigPanel()
+    {
+        
+    }
     
-    public void ReturnToMenu()
+    private void ReturnToMenu()
     {
         SceneManager.LoadScene("MainMenu");
     }
