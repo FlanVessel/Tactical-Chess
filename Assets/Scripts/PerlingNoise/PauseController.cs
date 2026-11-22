@@ -6,11 +6,16 @@ using UnityEngine.SceneManagement;
 
 public class PauseController : MonoBehaviour
 {
-    [Header("Menu de Pausa")]
+    [Header("Menu Pausa")]
     [SerializeField] private GameObject pauseMenu;
     [SerializeField] private Button continueButton;
     [SerializeField] private Button configButton;
     [SerializeField] private Button returnButton;
+    
+    [Header("Menu Config")]
+    [SerializeField] private GameObject configMenu;
+    [SerializeField] private Button confirmButton;
+    [SerializeField] private Button cancelButton;
 
     private PlayerInput _playerInput;
 
@@ -27,10 +32,17 @@ public class PauseController : MonoBehaviour
         _pauseAction = _playerInput.actions.FindAction("Pause");
         
         pauseMenu.SetActive(false);
+        configMenu.SetActive(false);
+        
+        //Los botones de panel Pausa es lo que van a escuchar y ejecutar
 
         continueButton.onClick.AddListener(LoadScene);
         configButton.onClick.AddListener(ConfigPanel);
         returnButton.onClick.AddListener(ReturnToMenu);
+        
+        //Los botones de panel Config es lo que van a escuchar y ejecutar
+        
+        cancelButton.onClick.AddListener(ReturnMenuPanel);
     }
 
     private void OnEnable()
@@ -70,12 +82,23 @@ public class PauseController : MonoBehaviour
 
     private void ConfigPanel()
     {
+        pauseMenu.SetActive(false);
+        configMenu.SetActive(true);
         
+        EventSystem.current.SetSelectedGameObject(confirmButton.gameObject);
     }
     
     private void ReturnToMenu()
     {
         SceneManager.LoadScene("MainMenu");
+    }
+
+    private void ReturnMenuPanel()
+    {
+        configMenu.SetActive(false);
+        pauseMenu.SetActive(true);
+        
+        EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
     }
     
 }
