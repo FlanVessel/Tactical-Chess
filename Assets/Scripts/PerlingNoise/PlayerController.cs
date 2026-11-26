@@ -95,7 +95,7 @@ public class PlayerController : MonoBehaviour
         
         if (direction == Vector3Int.zero) return;
         
-        _movementLocked  = true;
+        //_movementLocked  = true;
         
         Vector3Int cell = _cellPosition + direction;
 
@@ -106,6 +106,11 @@ public class PlayerController : MonoBehaviour
         }
     }
     
+    private void MoveCancel(InputAction.CallbackContext ctx)
+    {
+        _movementLocked = false;
+    }
+    
     //Mostrar el tile (directamente lo actualizamos cuando lo movemos, limpiando su anterior movimiento
     
     private void ShowSelection()
@@ -113,14 +118,12 @@ public class PlayerController : MonoBehaviour
         _selectedTilemap.ClearAllTiles();
         _selectedTilemap.SetTile(_cellPosition, selectedTileBase);
     }
-
-    private void MoveCancel(InputAction.CallbackContext ctx)
-    {
-        _movementLocked = false;
-    }
-
+    
+    //Cuando se llama la confirmacion, pasa...
+    
     private void ConfirmSelection(InputAction.CallbackContext ctx)
     {
+        //Si presionas en un peon, llamamos a Move para moverlo.
         if (_selectedPawn != null)
         {
             MoveSelection();
@@ -131,7 +134,7 @@ public class PlayerController : MonoBehaviour
         PerUnit perUnitAtCell = _perBoardOccupancy.UnitAt(_cellPosition);
         if (perUnitAtCell == null)
         {
-            Debug.Log("No existe ninguna unidad.");
+            Debug.Log("No hay seleccion. Apuntaste a la nada?.");
             return;
         }
         
@@ -161,7 +164,7 @@ public class PlayerController : MonoBehaviour
 
         if (distance > movementPawn)
         {
-            Debug.Log("Se puede mover a una casilla vecina.");
+            Debug.Log("Los puntos de movimiento no son suficientes para llegar.");
             return;
         }
         
@@ -171,7 +174,7 @@ public class PlayerController : MonoBehaviour
         if (unitAtDestination is PerUnitEnemy)
         {
             _selectedPawn = null;
-            Debug.Log($"Este es un enemigo. No puedes colocarlo aqui.");
+            Debug.Log("Este es un enemigo. No puedes colocarlo aqui.");
             return;
         }
 
@@ -179,7 +182,7 @@ public class PlayerController : MonoBehaviour
         if (unitAtDestination is PerUnitPawn)
         {
             _selectedPawn = null;
-            Debug.Log($"Estas intentando colocar encima de otro Peon?");
+            Debug.Log("Estas intentando colocar encima de otro Peon?");
             return;
         }
 
@@ -195,6 +198,7 @@ public class PlayerController : MonoBehaviour
         
         if (!moved)
         {
+            _selectedPawn = null;
             Debug.Log("No se movera el peon");
             return;
         }
