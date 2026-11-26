@@ -121,22 +121,92 @@ public class PlayerController : MonoBehaviour
 
     private void ConfirmSelection(InputAction.CallbackContext ctx)
     {
-        PerUnit perUnitAtCell = _perBoardOccupancy.UnitAt(_cellPosition);
-        if (perUnitAtCell == null)
+        if (_selectedPawn != null)
         {
-            Debug.Log($"No existe ninguna unidad en {_cellPosition}");
+            MoveSelection();
             return;
         }
         
+        //Si confirmas encima de una casilla vacia.
+        PerUnit perUnitAtCell = _perBoardOccupancy.UnitAt(_cellPosition);
+        if (perUnitAtCell == null)
+        {
+            Debug.Log("No existe ninguna unidad.");
+            return;
+        }
+        
+        //Si confirmas encima de un enemigo.
         PerUnitPawn perUnitPawnAtCell = perUnitAtCell as PerUnitPawn;
         if (perUnitPawnAtCell == null)
         {
-            Debug.Log($"La unidad en {_cellPosition} no es un peon");
+            Debug.Log("Esto es un enemigo");
+            return;
+        }
+        
+        //Si presionas encima de un Peon.
+        _selectedPawn = perUnitPawnAtCell;
+        Debug.Log("Peon seleccionado.");
+    }
+
+    private void MoveSelection()
+    {
+        Vector3Int origin = _selectedPawn.CurrentCell;
+        Vector3Int destination = _cellPosition;
+        
+        int distanceX = Mathf.Abs(origin.x - destination.x);
+        int distanceY = Mathf.Abs(origin.y - destination.y);
+        
+        int distance = distanceX + distanceY;
+        int movementPawn = _selectedPawn.MovementPoints;
+
+        if (distance > movementPawn)
+        {
+            Debug.Log("Se puede mover a una casilla vecina.");
+            return;
+        }
+        
+        PerUnit unitAtDestination = _perBoardOccupancy.UnitAt(destination);
+
+        //Por si el jugador al confirmar un peon lo pone encima de un enemigo.
+        if (unitAtDestination is PerUnitEnemy)
+        {
+            _selectedPawn = null;
+            Debug.Log($"Este es un enemigo. No puedes colocarlo aqui.");
             return;
         }
 
-        _selectedPawn = perUnitPawnAtCell;
-        Debug.Log($"Peon : {_selectedPawn}. " + $"Cell: {_selectedPawn.CurrentCell}.");
+        //Por si el jugador al confirmar un peon lo coloca encima de un peon? Alguien realmente lo haria?
+        if (unitAtDestination is PerUnitPawn)
+        {
+            _selectedPawn = null;
+            Debug.Log($"Estas intentando colocar encima de otro Peon?");
+            return;
+        }
+
+        //Si la casilla es un obstaculo. No podras colocar el peon.
+        if (!_mapController.IsWalkable(destination))
+        {
+            _selectedPawn = null;
+            Debug.Log("Esta casilla es un obstaculo.");
+            return;
+        }
+
+        bool moved = _perBoardOccupancy.MoveUnit(_selectedPawn, origin, destination);
+        
+        if (!moved)
+        {
+            Debug.Log("No se movera el peon");
+            return;
+        }
+        
+        _selectedPawn.SetCurrentCell(destination);
+
+        Vector3 worldPos = _mapController.BoardTilemap.GetCellCenterWorld(destination);
+        _selectedPawn.transform.position = worldPos;
+
+        Debug.Log($"Peon se movera de {origin} a {destination}.");
+
+        _selectedPawn = null;
     }
 
 }

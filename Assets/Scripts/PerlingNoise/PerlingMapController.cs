@@ -130,6 +130,12 @@ public class PerlingMapController : MonoBehaviour
     {
         return _perlin.ContainsKey(cell);
     }
+
+    public bool IsWalkable(Vector3Int cell)
+    {
+        if (!_perlin.TryGetValue(cell, out TerrainType terrainType)) return false;
+        return terrainType != TerrainType.Obstaculo;
+    }
     
     public bool IsSpawnable(Vector3Int cell) //spawnable para peon en Tile Tierra
     {
