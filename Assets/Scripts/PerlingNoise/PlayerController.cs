@@ -7,6 +7,9 @@ public class PlayerController : MonoBehaviour
     [Header("TileBase de Selected")] 
     [SerializeField] private TileBase selectedTileBase;
     
+    [Header("TileBase de Hightlight")]
+    [SerializeField] private TileBase hightlightTileBase;
+    
     private PerlingMapController _mapController;
     private PerBoardOccupancy _perBoardOccupancy;
     
@@ -49,12 +52,13 @@ public class PlayerController : MonoBehaviour
         _confirmAction.performed -= ConfirmSelection;
     }
 
-    public void ConfigPlayer(PerlingMapController perlingMapController, Tilemap selectedTilemap, Vector3Int cellPosition, PerBoardOccupancy perBoardOccupancy)
+    public void ConfigPlayer(PerlingMapController perlingMapController, Tilemap selectedTilemap, Vector3Int cellPosition, PerBoardOccupancy perBoardOccupancy, Tilemap hightlightTilemap)
     {
         _mapController = perlingMapController;
         _selectedTilemap = selectedTilemap;
         _cellPosition = cellPosition;
         _perBoardOccupancy = perBoardOccupancy;
+        _hightlightTilemap = hightlightTilemap;
         
         ShowSelection();
     }
@@ -148,6 +152,7 @@ public class PlayerController : MonoBehaviour
         
         //Si presionas encima de un Peon.
         _selectedPawn = perUnitPawnAtCell;
+        ShowHiglight();
         Debug.Log("Peon seleccionado.");
     }
 
@@ -174,6 +179,7 @@ public class PlayerController : MonoBehaviour
         if (unitAtDestination is PerUnitEnemy)
         {
             _selectedPawn = null;
+            _hightlightTilemap.ClearAllTiles();
             Debug.Log("Este es un enemigo. No puedes colocarlo aqui.");
             return;
         }
@@ -182,6 +188,7 @@ public class PlayerController : MonoBehaviour
         if (unitAtDestination is PerUnitPawn)
         {
             _selectedPawn = null;
+            _hightlightTilemap.ClearAllTiles();
             Debug.Log("Estas intentando colocar encima de otro Peon?");
             return;
         }
@@ -190,6 +197,7 @@ public class PlayerController : MonoBehaviour
         if (!_mapController.IsWalkable(destination))
         {
             _selectedPawn = null;
+            _hightlightTilemap.ClearAllTiles();
             Debug.Log("Esta casilla es un obstaculo.");
             return;
         }
@@ -199,6 +207,7 @@ public class PlayerController : MonoBehaviour
         if (!moved)
         {
             _selectedPawn = null;
+            _hightlightTilemap.ClearAllTiles();
             Debug.Log("No se movera el peon");
             return;
         }
@@ -211,6 +220,33 @@ public class PlayerController : MonoBehaviour
         Debug.Log($"Peon se movera de {origin} a {destination}.");
 
         _selectedPawn = null;
+        _hightlightTilemap.ClearAllTiles();
+    }
+
+    private void ShowHiglight()
+    {
+        _hightlightTilemap.ClearAllTiles();
+        
+        Vector3Int origin = _selectedPawn.CurrentCell;
+        int points = _selectedPawn.MovementPoints;
+        
+        for (int x = -points; x <= points; x++)
+        {
+            for (int y = -points; y <= points; y++)
+            {
+                int distance = Mathf.Abs(x) + Mathf.Abs(y);
+
+                if (distance == 0 || distance > points) continue;
+                
+                Vector3Int cell = origin + new Vector3Int(x, y, 0);
+
+                if (!_mapController.IsWalkable(cell)) continue;
+                
+                if (_perBoardOccupancy.UnitAt(cell) != null) continue;
+
+                _hightlightTilemap.SetTile(cell, hightlightTileBase);
+            }
+        }
     }
 
 }

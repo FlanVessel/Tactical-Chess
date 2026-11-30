@@ -20,7 +20,7 @@ public class LevelController : MonoBehaviour
     {
         perlingMapController.GenerateMap();
         
-        playerController.ConfigPlayer(perlingMapController, perlingMapController.SelectionTilemap, initialCell, perBoardOccupancy);
+        playerController.ConfigPlayer(perlingMapController, perlingMapController.SelectionTilemap, initialCell, perBoardOccupancy, perlingMapController.HightlightTilemap);
         
         spawnerController.ConfigSpawner(perlingMapController, perBoardOccupancy);
         spawnerController.SpawnAll();

@@ -529,6 +529,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   selectedTileBase: {fileID: 11400000, guid: 91dad2b8d5696a2439d7a1ff685022bc, type: 2}
+  hightlightTileBase: {fileID: 11400000, guid: 15b6972f7cfb521429db087609cb86b0, type: 2}
 --- !u!114 &746135752
 MonoBehaviour:
   m_ObjectHideFlags: 0
