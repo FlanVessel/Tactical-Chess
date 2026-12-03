@@ -528,8 +528,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffe402734f3ada144b5509032104e62f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  selectedTileBase: {fileID: 11400000, guid: 91dad2b8d5696a2439d7a1ff685022bc, type: 2}
-  hightlightTileBase: {fileID: 11400000, guid: 15b6972f7cfb521429db087609cb86b0, type: 2}
+  selectedTileBase: {fileID: 11400000, guid: a1f131c95a978a9448f3eb90594472c4, type: 2}
+  hightlightTileBase: {fileID: 11400000, guid: 45e8548520b7c264baafe4151500519d, type: 2}
+  attackTileBase: {fileID: 11400000, guid: c0c6852d51b7c6f4aa40ecd746d7375b, type: 2}
 --- !u!114 &746135752
 MonoBehaviour:
   m_ObjectHideFlags: 0

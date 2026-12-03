@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PerUnitStatsData
   health: 25
   movePoints: 5
-  attackDamage: 3
+  attackDamage: 4

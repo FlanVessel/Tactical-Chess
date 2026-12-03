@@ -10,6 +10,9 @@ public class PlayerController : MonoBehaviour
     [Header("TileBase de Hightlight")]
     [SerializeField] private TileBase hightlightTileBase;
     
+    [Header("TileBase de Ataque")]
+    [SerializeField] private TileBase attackTileBase;
+    
     private PerlingMapController _mapController;
     private PerBoardOccupancy _perBoardOccupancy;
     private PerTurnManager _perTurnManager;
@@ -144,15 +147,16 @@ public class PlayerController : MonoBehaviour
     
     private void ConfirmSelection(InputAction.CallbackContext ctx)
     {
+        PerUnit unit = _perBoardOccupancy.UnitAt(_cellPosition);
+        
         //Si presionas en un peon, llamamos a Move para moverlo.
-        if (_selectedPawn != null)
+        if (_selectedPawn != null && (unit == null || !BelongsToCurrentPlayer(unit)))
         {
             MoveSelection();
             return;
         }
         
         //Si confirmas encima de una casilla vacia.
-        PerUnit unit = _perBoardOccupancy.UnitAt(_cellPosition);
         if (unit == null)
         {
             Debug.Log("No hay seleccion. Apuntaste a la nada?.");
@@ -168,7 +172,8 @@ public class PlayerController : MonoBehaviour
         
         //Si presionas encima de un Peon.
         _selectedPawn = unit;
-
+        
+        //Preguntamos si ya lo movimos
         if (unit.CanMove(_perTurnManager.TurnNum))
         {
             ShowHiglight();
@@ -177,6 +182,9 @@ public class PlayerController : MonoBehaviour
         {
             _hightlightTilemap.ClearAllTiles();
         }
+        
+        ShowAttackHighlights();
+        
         Debug.Log("Peon seleccionado.");
     }
 
@@ -280,6 +288,30 @@ public class PlayerController : MonoBehaviour
                 if (_perBoardOccupancy.UnitAt(cell) != null) continue;
 
                 _hightlightTilemap.SetTile(cell, hightlightTileBase);
+            }
+        }
+    }
+    
+    //Mostramos casillas que pueden atacar
+    
+    private void ShowAttackHighlights()
+    {
+        if (_selectedPawn == null || attackTileBase == null) return;
+        if (!_selectedPawn.CanAttack(_perTurnManager.TurnNum)) return;
+
+        Vector3Int origin = _selectedPawn.CurrentCell;
+
+        for (int x = -1; x <= 1; x += 2)
+        {
+            for (int y = -1; y <= 1; y += 2)
+            {
+                Vector3Int cell = origin + new Vector3Int(x, y, 0);
+                PerUnit target = _perBoardOccupancy.UnitAt(cell);
+
+                if (target != null && !BelongsToCurrentPlayer(target))
+                {
+                    _hightlightTilemap.SetTile(cell, attackTileBase);
+                }
             }
         }
     }
