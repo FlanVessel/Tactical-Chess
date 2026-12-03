@@ -31,4 +31,26 @@ public class PerBoardOccupancy : MonoBehaviour
 
         return true;
     }
+
+    public void RemoveUnit(PerUnit perUnit)
+    {
+        if (perUnit == null) return;
+
+        Vector3Int cell = perUnit.CurrentCell;
+
+        if (UnitAt(cell) == perUnit) _unitCells.Remove(cell);
+    }
+
+    public bool AllDeathUnit(int player)
+    {
+        foreach (PerUnit unit in _unitCells.Values)
+        {
+            if (unit == null || unit.IsDead) continue;
+
+            if (player == 1 && unit is PerUnitPawn) return true;
+            if (player == 2 && unit is PerUnitEnemy) return true;
+        }
+
+        return false;
+    }
 }

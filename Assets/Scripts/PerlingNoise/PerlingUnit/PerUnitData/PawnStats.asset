@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 67e0af4bd0864d54c8d84e8935289f1b, type: 3}
   m_Name: PawnStats
   m_EditorClassIdentifier: Assembly-CSharp::PerUnitStatsData
-  health: 5
-  movePoints: 6
-  attackDamage: 1
+  health: 25
+  movePoints: 5
+  attackDamage: 3

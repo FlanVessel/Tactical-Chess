@@ -29,6 +29,9 @@ public class PerUnit : MonoBehaviour
     public bool IsInitialized => _initialized;
     public bool IsDead => _isDead;
 
+    private int _lastMoveTurn = -1;
+    private int _lastAttackTurn = -1;
+
     public virtual void Initialize(Vector3Int initialCell, PerUnitStatsData perUnitStatsData)
     {
         _currentCell = initialCell;
@@ -48,5 +51,33 @@ public class PerUnit : MonoBehaviour
     public void SetCurrentCell(Vector3Int newCell)
     {
         _currentCell = newCell;
+    }
+
+    public void TakeDamage(int damage)
+    {
+        if (!_initialized || _isDead || damage <= 0) return;
+        
+        _currentHealth = Mathf.Max(0, _currentHealth - damage);
+        _isDead = _currentHealth == 0;
+    }
+
+    public bool CanMove(int turnNumber)
+    {
+        return _lastMoveTurn != turnNumber;
+    }
+
+    public bool CanAttack(int turnNumber)
+    {
+        return _lastAttackTurn != turnNumber;
+    }
+    
+    public void MarkMove(int turnNumber)
+    {
+        _lastMoveTurn = turnNumber;
+    }
+
+    public void MarkAttack(int turnNumber)
+    {
+        _lastAttackTurn = turnNumber;
     }
 }

@@ -12,6 +12,8 @@ public class PlayerController : MonoBehaviour
     
     private PerlingMapController _mapController;
     private PerBoardOccupancy _perBoardOccupancy;
+    private PerTurnManager _perTurnManager;
+    private LevelController _levelController;
     
     private Vector3Int _cellPosition;
     
@@ -19,21 +21,26 @@ public class PlayerController : MonoBehaviour
 
     private InputAction _moveAction;
     private InputAction _confirmAction;
+    private InputAction _endTurnAction;
+    private InputAction _attackAction;
     
     private Tilemap _selectedTilemap;
     private Tilemap _hightlightTilemap;
     
-    private PerUnitPawn _selectedPawn;
+    private PerUnit _selectedPawn;
+    
+    public PerUnit SelectedPawn => _selectedPawn;
 
     private bool _movementLocked;
     
-    public PerUnitPawn SelectedPawn => _selectedPawn;
 
     private void Awake()
     {
         _playerInput = GetComponent<PlayerInput>();
         _moveAction = _playerInput.actions.FindAction("Player/Move");
         _confirmAction = _playerInput.actions.FindAction("Player/Confirm");
+        _endTurnAction = _playerInput.actions.FindAction("Player/EndTurn");
+        _attackAction = _playerInput.actions.FindAction("Player/Attack");
     }
 
     private void OnEnable()
@@ -42,6 +49,10 @@ public class PlayerController : MonoBehaviour
         _moveAction.canceled += MoveCancel;
 
         _confirmAction.performed += ConfirmSelection;
+
+        _endTurnAction.performed += EndTurnAction;
+
+        _attackAction.performed += AttackSelection;
     }
 
     private void OnDisable()
@@ -50,15 +61,21 @@ public class PlayerController : MonoBehaviour
         _moveAction.canceled -= MoveCancel;
         
         _confirmAction.performed -= ConfirmSelection;
+        
+        _endTurnAction.performed -= EndTurnAction;
+        
+        _attackAction.performed -= AttackSelection;
     }
 
-    public void ConfigPlayer(PerlingMapController perlingMapController, Tilemap selectedTilemap, Vector3Int cellPosition, PerBoardOccupancy perBoardOccupancy, Tilemap hightlightTilemap)
+    public void ConfigPlayer(PerlingMapController perlingMapController, Tilemap selectedTilemap, Vector3Int cellPosition, PerBoardOccupancy perBoardOccupancy, Tilemap hightlightTilemap, PerTurnManager perTurnManager, LevelController levelController)
     {
         _mapController = perlingMapController;
         _selectedTilemap = selectedTilemap;
         _cellPosition = cellPosition;
         _perBoardOccupancy = perBoardOccupancy;
         _hightlightTilemap = hightlightTilemap;
+        _perTurnManager = perTurnManager;
+        _levelController = levelController;
         
         ShowSelection();
     }
@@ -99,7 +116,7 @@ public class PlayerController : MonoBehaviour
         
         if (direction == Vector3Int.zero) return;
         
-        //_movementLocked  = true;
+        _movementLocked  = true;
         
         Vector3Int cell = _cellPosition + direction;
 
@@ -135,29 +152,44 @@ public class PlayerController : MonoBehaviour
         }
         
         //Si confirmas encima de una casilla vacia.
-        PerUnit perUnitAtCell = _perBoardOccupancy.UnitAt(_cellPosition);
-        if (perUnitAtCell == null)
+        PerUnit unit = _perBoardOccupancy.UnitAt(_cellPosition);
+        if (unit == null)
         {
             Debug.Log("No hay seleccion. Apuntaste a la nada?.");
             return;
         }
         
-        //Si confirmas encima de un enemigo.
-        PerUnitPawn perUnitPawnAtCell = perUnitAtCell as PerUnitPawn;
-        if (perUnitPawnAtCell == null)
+        //Si confirmas encima de uno que no sea tuyo.
+        if (!BelongsToCurrentPlayer(unit))
         {
-            Debug.Log("Esto es un enemigo");
+            Debug.Log("Esa unidad no pertenece al jugador que esta jugando ahorita mismo. Sueltalo ni que fuera tu ex para seguir.");
             return;
         }
         
         //Si presionas encima de un Peon.
-        _selectedPawn = perUnitPawnAtCell;
-        ShowHiglight();
+        _selectedPawn = unit;
+
+        if (unit.CanMove(_perTurnManager.TurnNum))
+        {
+            ShowHiglight();
+        }
+        else
+        {
+            _hightlightTilemap.ClearAllTiles();
+        }
         Debug.Log("Peon seleccionado.");
     }
 
     private void MoveSelection()
     {
+        int turnNumber = _perTurnManager.TurnNum;
+
+        if (!_selectedPawn.CanMove(turnNumber))
+        {
+            Debug.Log("Ya la moviste.");
+            return;
+        }
+        
         Vector3Int origin = _selectedPawn.CurrentCell;
         Vector3Int destination = _cellPosition;
         
@@ -175,8 +207,8 @@ public class PlayerController : MonoBehaviour
         
         PerUnit unitAtDestination = _perBoardOccupancy.UnitAt(destination);
 
-        //Por si el jugador al confirmar un peon lo pone encima de un enemigo.
-        if (unitAtDestination is PerUnitEnemy)
+        //Por si el jugador al confirmar encima de una pieza que no sea suya.
+        if (unitAtDestination !=  null && !BelongsToCurrentPlayer(unitAtDestination))
         {
             _selectedPawn = null;
             _hightlightTilemap.ClearAllTiles();
@@ -184,12 +216,12 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        //Por si el jugador al confirmar un peon lo coloca encima de un peon? Alguien realmente lo haria?
-        if (unitAtDestination is PerUnitPawn)
+        //Por si el jugador al confirmar un peon lo coloca encima de un aliado? Alguien realmente lo haria?
+        if (unitAtDestination != null)
         {
             _selectedPawn = null;
             _hightlightTilemap.ClearAllTiles();
-            Debug.Log("Estas intentando colocar encima de otro Peon?");
+            Debug.Log("Estas intentando colocar encima de otro tuyo?");
             return;
         }
 
@@ -219,9 +251,12 @@ public class PlayerController : MonoBehaviour
 
         Debug.Log($"Peon se movera de {origin} a {destination}.");
 
+        _selectedPawn.MarkMove(turnNumber);
         _selectedPawn = null;
         _hightlightTilemap.ClearAllTiles();
     }
+    
+    //Para mostrar las casillas que son alcanzables
 
     private void ShowHiglight()
     {
@@ -248,5 +283,72 @@ public class PlayerController : MonoBehaviour
             }
         }
     }
+    
+    //Al final de los turnos
 
+    private void EndTurnAction(InputAction.CallbackContext ctx)
+    {
+        _selectedPawn = null;
+        _hightlightTilemap.ClearAllTiles();
+        _perTurnManager.EndTurned();
+    }
+
+    private bool BelongsToCurrentPlayer(PerUnit unit)
+    {
+        if (_perTurnManager.CurrentPlayer == 1)
+        {
+            return unit is PerUnitPawn;
+        }
+
+        return unit is PerUnitEnemy;
+    }
+    
+    //El ataque
+
+    private void AttackSelection(InputAction.CallbackContext ctx)
+    {
+        if (_selectedPawn == null || !BelongsToCurrentPlayer(_selectedPawn))
+        {
+            Debug.Log("Primero selecciona una unidad de tu equipo.");
+            return;
+        }
+        
+        int turnNumber = _perTurnManager.TurnNum;
+
+        if (!_selectedPawn.CanAttack(turnNumber))
+        {
+            Debug.Log("Ya te lo gastaste.");
+            return;
+        }
+        
+        PerUnit target = _perBoardOccupancy.UnitAt(_cellPosition);
+
+        if (target == null || BelongsToCurrentPlayer(target))
+        {
+            Debug.Log("Apunta a una unidad rival.");
+            return;
+        }
+        
+        Vector3Int origin = _selectedPawn.CurrentCell;
+        int distanceX = Mathf.Abs(target.CurrentCell.x - origin.x);
+        int distanceY = Mathf.Abs(target.CurrentCell.y - origin.y);
+
+        if (distanceX != 1 || distanceY != 1) return;
+
+        int damage = _selectedPawn.AttackDamage;
+        target.TakeDamage(damage);
+        _selectedPawn.MarkAttack(turnNumber);
+        
+        Debug.Log($"{_selectedPawn} ataco a {target}. Vida restante: {target.CurrentHealth}.");
+
+        if (target.IsDead)
+        {
+            _perBoardOccupancy.RemoveUnit(target);
+            Destroy(target.gameObject);
+            _levelController.VictorPanel();
+        }
+
+        _selectedPawn = null;
+        _hightlightTilemap.ClearAllTiles();
+    }
 }
